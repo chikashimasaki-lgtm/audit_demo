@@ -337,7 +337,8 @@ function downloadConfCsv(){
 
 function downloadConfExcel(){
   if(!CONFIRMATIONS.length){ alert('疑義案件がありません'); return; }
-  const row=(k,v)=>`<tr><td style="background:#fbeaea;font-weight:bold;white-space:nowrap">${esc(k)}</td><td>${esc(v)}</td></tr>`;
+  const xs=v=>{ const s=String(v==null?'':v); return /^[=+\-@\t\r]/.test(s)?"'"+s:s; }; // 数式として解釈されないよう先頭を無害化（csvCell_ と同じ規則）
+  const row=(k,v)=>`<tr><td style="background:#fbeaea;font-weight:bold;white-space:nowrap">${esc(xs(k))}</td><td>${esc(xs(v))}</td></tr>`;
   let t='';
   CONFIRMATIONS.forEach(c=>{
     t+=`<tr><td colspan="2" style="background:#990000;color:#fff;font-weight:bold;font-size:12pt">監査内容確認書（被監査部門 ご回答用）　${esc(c.theme)}　${esc(c.id)}　［${esc(c.grade)}］</td></tr>`;
