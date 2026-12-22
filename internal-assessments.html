@@ -501,7 +501,8 @@ function downloadConfCsv(){ if(!CONFIRMATIONS.length){ alert('指摘事項があ
   const csv='﻿'+[head,...rows].map(r=>r.map(csvCell_).join(',')).join('\r\n');
   dl(new Blob([csv],{type:'text/csv'}),'内部評価_是正確認書.csv'); }
 function downloadConfExcel(){ if(!CONFIRMATIONS.length){ alert('指摘事項がありません'); return; }
-  const row=(k,v)=>`<tr><td style="background:#fbeaea;font-weight:bold;white-space:nowrap">${esc(k)}</td><td>${esc(v)}</td></tr>`; let t='';
+  const xs=v=>{ const s=String(v==null?'':v); return /^[=+\-@\t\r]/.test(s)?"'"+s:s; }; // 数式として解釈されないよう先頭を無害化（csvCell_ と同じ規則）
+  const row=(k,v)=>`<tr><td style="background:#fbeaea;font-weight:bold;white-space:nowrap">${esc(k)}</td><td>${esc(xs(v))}</td></tr>`; let t='';
   CONFIRMATIONS.forEach(c=>{ t+=`<tr><td colspan="2" style="background:#990000;color:#fff;font-weight:bold;font-size:12pt">内部評価 是正確認書　${esc(c.theme)}　${esc(c.id)}　［${esc(c.grade)}］</td></tr>`;
     t+=row('発行日',c.date+' ／ 発行：品質評価担当'); t+=row('評価対象',c.org); t+=row('対象番号',c.id); t+=row('項目内容',c.detail);
     t+=row('達成度／指摘区分',c.grade+' ／ '+c.flags);

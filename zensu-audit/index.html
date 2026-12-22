@@ -169,7 +169,7 @@ const roleLevel={},roleName={};D.roleMaster.forEach(r=>{roleLevel[r.roleCode]=r.
 const TARGET_KW=['交際','意見交換','会食','懇親','接待','手土産','贈答','贈呈','ゴルフ','弔電','供花','祝花','祝賀','副賞','表彰','餞別','慶弔','会議','打合せ','研修会','セミナー','懇談'];
 const EXCLUDE_KW=['社内会議','定例会議','会議室予約','web会議','オンライン会議'];
 const yen=n=>Number(n).toLocaleString('ja-JP');
-const esc=s=>String(s).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function tagOf(v){const m={'OK':'t-ok','NG':'t-ng','要確認':'t-warn','—':'t-mut','一致':'t-ok','不一致':'t-ng','未突合':'t-ng','高':'t-ng','中':'t-warn','低':'t-ok'};return `<span class="tag ${m[v]||'t-mut'}">${esc(v)}</span>`;}
 
 /* ===== 判定ロジック（§7） ===== */
@@ -374,15 +374,18 @@ function toggleWithdraw(id,on){if(on)S.withdrawn.delete(id);else S.withdrawn.add
 
 /* ===== ダウンロード ===== */
 function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();}
+// 先頭が = + - @ の値を、表計算ソフトに数式として解釈させない
+function csvCell_(v){let s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`;}
 function dlConfCsv(){if(!window.__conf||!window.__conf.length)return;
   const head=['確認書発行日','決裁番号','被監査部門','総合評価','リスク','区分','取引先','金額','指摘（加点内訳）','質問No','質問内容','ご回答','回答期限','ご回答者','提示証跡'];
   const ev='□領収書/インボイス □参加者名簿 □実施伺い □議題・議事録 □事後決裁理由書 □職務権限規程';const rows=[];
   window.__conf.forEach(c=>c.questions.forEach((q,i)=>rows.push([c.date,c.id,'',c.grade,c.risk,c.category,c.vendor,c.amount,c.flags,'Q'+(i+1),q,'','','',i===0?ev:''])));
-  const csv='﻿'+[head,...rows].map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const csv='﻿'+[head,...rows].map(r=>r.map(csvCell_).join(',')).join('\r\n');
   dl(new Blob([csv],{type:'text/csv'}),'監査内容確認書_全数.csv');
 }
 function dlConfExcel(){if(!window.__conf||!window.__conf.length)return;
-  const row=(k,v)=>`<tr><td style="background:#eef0f9;font-weight:bold;white-space:nowrap">${esc(k)}</td><td>${esc(v)}</td></tr>`;let t='';
+  const xs=v=>{ const s=String(v==null?'':v); return /^[=+\-@\t\r]/.test(s)?"'"+s:s; }; // 表計算ソフトに数式として解釈させない
+  const row=(k,v)=>`<tr><td style="background:#eef0f9;font-weight:bold;white-space:nowrap">${esc(k)}</td><td>${esc(xs(v))}</td></tr>`;let t='';
   window.__conf.forEach(c=>{
     t+=`<tr><td colspan="2" style="background:#4f5199;color:#fff;font-weight:bold;font-size:12pt">監査内容確認書（被監査部門 ご回答用）　${esc(c.id)}　［${esc(c.grade)}／リスク${esc(c.risk)}］</td></tr>`;
     t+=row('確認書発行日',c.date+' ／ 発行：内部監査部');t+=row('被監査部門','');

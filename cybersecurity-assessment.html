@@ -384,7 +384,8 @@ function downloadConfCsv(){ if(!CONFIRMATIONS.length){ alert('疑義案件があ
   const csv='﻿'+[head,...rows].map(r=>r.map(csvCell_).join(',')).join('\r\n');
   dl(new Blob([csv],{type:'text/csv'}),'整備状況監査_確認書.csv'); }
 function downloadConfExcel(){ if(!CONFIRMATIONS.length){ alert('疑義案件がありません'); return; }
-  const row=(k,v)=>`<tr><td style="background:#fbeaea;font-weight:bold;white-space:nowrap">${esc(k)}</td><td>${esc(v)}</td></tr>`; let t='';
+  const xs=v=>{ const s=String(v==null?'':v); return /^[=+\-@\t\r]/.test(s)?"'"+s:s; }; // 数式として解釈されないよう先頭を無害化（csvCell_ と同じ規則）
+  const row=(k,v)=>`<tr><td style="background:#fbeaea;font-weight:bold;white-space:nowrap">${esc(k)}</td><td>${esc(xs(v))}</td></tr>`; let t='';
   CONFIRMATIONS.forEach(c=>{ t+=`<tr><td colspan="2" style="background:#990000;color:#fff;font-weight:bold;font-size:12pt">整備状況監査 確認書（被監査部門 ご回答用）　${esc(c.theme)}　${esc(c.id)}　［${esc(c.grade)}］</td></tr>`;
     t+=row('確認書発行日',c.date+' ／ 発行：内部監査部'); t+=row('監査対象組織',c.org); t+=row('対象項番',c.id); t+=row('項目内容',c.detail);
     t+=row('総合評価／指摘区分',c.grade+' ／ '+c.flags);
