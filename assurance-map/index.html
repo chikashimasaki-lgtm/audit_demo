@@ -1884,7 +1884,11 @@ function HelpTab() {
 function exportCSV(rows) {
   const header = ['No', 'カテゴリ', 'リスク項目', 'オーナー', '固有リスク', ...ACOLS.map(c => c.label), 'スコア', '判定', '残余リスク', '対応方針'];
   const lines = rows.map(r => [r.no, r.category, r.risk, r.owner, r.inherent_risk, ...ACOLS.map(c => r[c.key]), r.score, r.assessment, r.residual_risk, r.policy]);
-  const esc = v => `"${String(v).replace(/"/g, '""')}"`;
+  // 先頭が = + - @ の値を、表計算ソフトに数式として解釈させない
+  const esc = v => {
+    const s = String(v == null ? '' : v);
+    return `"${(typeof v !== 'number' && /^[=+\-@\t\r]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`;
+  };
   const csv = '﻿' + [header, ...lines].map(row => row.map(esc).join(',')).join('\r\n');
   const blob = new Blob([csv], {
     type: 'text/csv;charset=utf-8;'
